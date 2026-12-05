@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+pandas
+numpy
+requests
+httpx
+python-dotenv
+pydantic
+scikit-learn
+xgboost
+transformers
+torch
+plotly
+yfinance
+sqlalchemy
+pytest
