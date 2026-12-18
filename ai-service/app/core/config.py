@@ -26,28 +26,20 @@ class Settings:
     # External API credentials
     APIFY_API_TOKEN = os.getenv("APIFY_API_TOKEN")
     APIFY_ACTOR_ID = os.getenv("APIFY_ACTOR_ID")
+    APIFY_ACTOR_ID_TWITTER = os.getenv("APIFY_ACTOR_ID_TWITTER") or os.getenv("APIFY_ACTOR_ID")
+    APIFY_ACTOR_ID_REDDIT = os.getenv("APIFY_ACTOR_ID_REDDIT")
     EXA_API_KEY = os.getenv("EXA_API_KEY")
-    NEWS_API_KEY = os.getenv("NEWS_API_KEY") or os.getenv("EXA_API_KEY")
+    NEWS_API_KEY = os.getenv("NEWS_API_KEY")
 
     # Exchange configuration
     EXCHANGE = os.getenv("EXCHANGE", "HKEX")
 
     # Market data configuration
-    MARKET_DATA_PROVIDER = os.getenv(
-        "MARKET_DATA_PROVIDER",
-        "yfinance"
-    )
+    MARKET_DATA_PROVIDER = os.getenv("MARKET_DATA_PROVIDER", "yfinance")
 
     # Model configuration
-    MODEL_NAME = os.getenv(
-        "MODEL_NAME",
-        "ProsusAI/finbert"
-    )
-
-    PREDICTION_MODEL = os.getenv(
-        "PREDICTION_MODEL",
-        "XGBoost"
-    )
+    MODEL_NAME = os.getenv("MODEL_NAME", "ProsusAI/finbert")
+    PREDICTION_MODEL = os.getenv("PREDICTION_MODEL", "XGBoost")
 
     # Timezone
     TIMEZONE = "UTC"
@@ -62,25 +54,21 @@ class Settings:
         if origin.strip()
     ]
 
-    # Data directories
+    # Data & model directories
     DATA_DIR = BASE_DIR / "data"
-
     RAW_DATA_DIR = DATA_DIR / "raw"
-
     PROCESSED_DATA_DIR = DATA_DIR / "processed"
-
     REPORTS_DIR = DATA_DIR / "reports"
+    MODELS_DIR = DATA_DIR / "models"
 
 
-# Create settings instance
 settings = Settings()
 
-
-# Ensure data directories exist
 for directory in [
     settings.DATA_DIR,
     settings.RAW_DATA_DIR,
     settings.PROCESSED_DATA_DIR,
-    settings.REPORTS_DIR
+    settings.REPORTS_DIR,
+    settings.MODELS_DIR,
 ]:
     directory.mkdir(parents=True, exist_ok=True)

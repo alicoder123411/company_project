@@ -1,0 +1,20 @@
+{
+  "ticker": "3690.HK",
+  "model_name": "XGBoost",
+  "model_version": "1.0.0",
+  "feature_columns": [
+    "close",
+    "daily_return",
+    "price_change",
+    "volume_log",
+    "ma_7",
+    "ma_14",
+    "ma_30",
+    "volatility_7",
+    "rsi_14",
+    "high_low_spread"
+  ],
+  "confidence_score": 0.4946,
+  "training_samples": 463,
+  "trained_at": "2026-12-18T12:31:35.619200+00:00"
+}

@@ -109,9 +109,9 @@ const persistTickerIngestion = async (ticker, payload) => {
       const insertedPost = await query(
         `
           INSERT INTO social_posts (
-            asset_id, platform, external_post_id, author_name, post_text, post_url, published_at, likes, reposts, replies, views
+            asset_id, platform, external_post_id, author_name, author_followers, post_text, post_url, published_at, likes, reposts, replies, views
           )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
           RETURNING id;
         `,
         [
@@ -119,6 +119,7 @@ const persistTickerIngestion = async (ticker, payload) => {
           post.platform || 'apify',
           post.external_post_id,
           post.author_name || null,
+          post.author_followers ?? null,
           post.post_text,
           post.post_url || null,
           post.published_at || new Date().toISOString(),

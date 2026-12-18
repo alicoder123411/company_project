@@ -1,76 +1,33 @@
 # HengSeng Sentiment Price Prediction Agent
 
-Full-stack financial analytics platform for monitoring Hong Kong Stock Exchange (HKEX) equities, aggregating social and financial news sentiment, and surfacing AI-driven next-period price predictions.
+Full-stack financial analytics platform for monitoring Hong Kong Stock Exchange (HKEX) equities (`0700.HK`, `9988.HK`, `3690.HK`, `9618.HK`, `1810.HK`), ingesting social and financial news sentiment, and forecasting `n+1` closing prices.
 
 ## Project Architecture
 
-The system is structured as three independent services:
-
-1. **Backend (`backend/`)**: Node.js + Express.js (ES Modules) REST API gateway, PostgreSQL persistence layer, and FastAPI integration client.
-2. **Frontend (`frontend/`)**: React.js + Vite + Recharts interactive financial analytics dashboard.
-3. **AI Service (`ai-service/`)**: Python + FastAPI service (developed separately; runs on `http://127.0.0.1:8000`).
+1. **Frontend (`frontend/`)**: React 19 + Vite + Recharts financial analytics dashboard.
+2. **Backend (`backend/`)**: Node.js + Express 5 (ES Modules) REST API gateway & PostgreSQL persistence layer.
+3. **AI Service (`ai-service/`)**: Python 3.12 + FastAPI + `yfinance` + `ProsusAI/finbert` + `XGBoost` + `scikit-learn`.
 
 ```text
-React Frontend (Vite :5173)
+React Frontend (:5173)
         │
         ▼
-Node.js + Express Backend (:5000) ──► PostgreSQL (:5432)
+Express Backend (:5000) ──► PostgreSQL / Supabase (:5432/6543)
         │
         ▼
-Python FastAPI AI Service (:8000)
+FastAPI AI Service (:8000)
+ ├── yfinance (HKEX OHLCV bars)
+ ├── Exa.com + NewsAPI fallback (10-day UTC financial news)
+ ├── Apify (2 social sources: Twitter/X + Reddit, 10-day UTC)
+ ├── ProsusAI/finbert (sentiment scoring)
+ └── XGBoost (saved model artifacts + n+1 prediction + out-of-sample evaluation)
 ```
 
-## Technology Stack
+## Quick Start (Fresh Installation)
 
-- **Backend**: Node.js, Express 5, PostgreSQL (`pg`), Axios, `dotenv`, `cors`, `helmet`, `morgan`, `express-rate-limit`, Jest, Supertest
-- **Frontend**: React 19, Vite, React Router DOM, Axios, Recharts, Lucide React, CSS
-- **AI Service**: Python, FastAPI (external service in `ai-service/`)
+### 1. Database Setup (PostgreSQL / Supabase)
 
-## Folder Structure
-
-```text
-compnay-project/
-├── ai-service/               # Existing Python FastAPI service (managed separately)
-├── backend/
-│   ├── database/
-│   │   ├── schema.sql        # PostgreSQL tables & indexes (UTC timestamps)
-│   │   └── seed.sql          # Initial HKEX reference assets
-│   ├── src/
-│   │   ├── config/           # Environment & PostgreSQL pool configuration
-│   │   ├── controllers/      # Route handlers
-│   │   ├── middleware/       # Logger, 404, global error handler
-│   │   ├── models/           # Parameterized PostgreSQL queries
-│   │   ├── routes/           # Express API routers
-│   │   ├── services/         # Business logic & FastAPI integration
-│   │   ├── utils/            # Async wrapper, API response helpers, logger
-│   │   └── app.js            # Express application setup
-│   ├── tests/                # Jest + Supertest API tests
-│   ├── .env.example
-│   ├── package.json
-│   └── server.js
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/       # Reusable UI, charts, tables, cards
-│   │   ├── context/          # Global system health & navigation state
-│   │   ├── hooks/            # Data-fetching hooks
-│   │   ├── pages/            # Dashboard, Assets, Details, Sentiment, Predictions, News, Evaluation
-│   │   ├── services/         # Axios API clients
-│   │   ├── styles/           # Global & dashboard CSS
-│   │   ├── utils/            # Formatting & constants
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── index.html
-│   └── package.json
-└── README.md
-```
-
-## Setup Instructions
-
-### 1. PostgreSQL Setup
-
-Create a database named `hengseng_db` and apply the schema and reference seed:
+Apply [backend/database/schema.sql](backend/database/schema.sql) and [backend/database/seed.sql](backend/database/seed.sql) to your PostgreSQL database:
 
 ```bash
 psql -U postgres -c "CREATE DATABASE hengseng_db;"
@@ -78,85 +35,65 @@ psql -U postgres -d hengseng_db -f backend/database/schema.sql
 psql -U postgres -d hengseng_db -f backend/database/seed.sql
 ```
 
-The seed file inserts five initial HKEX reference assets (`0700.HK`, `9988.HK`, `3690.HK`, `9618.HK`, `1810.HK`) without fabricated prices, sentiment, or metrics.
+### 2. Python AI Service Setup (`ai-service/`)
 
-### 2. Backend Setup
+```bash
+cd ai-service
+python -m venv venv
+# Windows:
+.\venv\Scripts\activate
+# macOS/Linux:
+# source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Configure `ai-service/.env` with:
+- `APIFY_API_TOKEN`
+- `APIFY_ACTOR_ID_TWITTER` (e.g. `apidojo~tweet-scraper`)
+- `APIFY_ACTOR_ID_REDDIT` (e.g. `trudax~reddit-scraper-lite`)
+- `EXA_API_KEY` (Exa.com API key) and/or `NEWS_API_KEY`
+
+Start the AI service:
+
+```bash
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+### 3. Backend Setup (`backend/`)
 
 ```bash
 cd backend
-cp .env.example .env
-# Update DATABASE_URL in .env with your PostgreSQL credentials
 npm install
+cp .env.example .env
+# Set DATABASE_URL in backend/.env
 npm run dev
 ```
 
-Backend environment variables (`backend/.env.example`):
-
-```env
-PORT=5000
-NODE_ENV=development
-FRONTEND_URL=http://localhost:5173
-DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/hengseng_db
-AI_SERVICE_URL=http://127.0.0.1:8000
-```
-
-### 3. Frontend Setup
+### 4. Frontend Setup (`frontend/`)
 
 ```bash
 cd frontend
-cp .env.example .env
 npm install
+cp .env.example .env
 npm run dev
 ```
 
-Frontend environment variables (`frontend/.env.example`):
+## Model & Evaluation Methodology
 
-```env
-VITE_API_BASE_URL=http://localhost:5000/api
-```
+- **Features**: `close`, `daily_return`, `price_change`, `volume_log`, `ma_7`, `ma_14`, `ma_30`, `volatility_7`, `rsi_14`, `high_low_spread`.
+- **Target**: `target_next_close = close.shift(-1)` (`n+1` next trading day close).
+- **Artifacts**: Trained XGBoost models and metadata are persisted per ticker under `ai-service/data/models/` (`*_xgb.json`, `*_meta.json`).
+- **Validation**: Chronological 80/20 out-of-sample split reporting `MAE`, `RMSE`, `MAPE`, `R²`, `Directional Accuracy`, and naive persistence baseline (`baseline_mae`, `baseline_rmse`).
 
-### 4. AI Service Integration
-
-The backend communicates with the Python FastAPI AI service at `AI_SERVICE_URL` (`http://127.0.0.1:8000`) via `backend/src/services/aiService.js`.
-
-- Endpoint paths are centralized in `AI_ENDPOINTS` inside `aiService.js` and can be overridden via environment variables.
-- If the AI service is offline or an endpoint is not yet implemented, the backend returns a clear `unavailable` or `pending` status without fabricating predictions.
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Backend, PostgreSQL, and AI service health status |
-| `GET` | `/api/assets` | List tracked HKEX assets (supports `?search=` and `?exchange=`) |
-| `GET` | `/api/assets/:ticker` | Detailed asset view with sentiment, predictions, engagement, and news |
-| `GET` | `/api/sentiment` | Latest aggregated sentiment summary and per-asset records |
-| `GET` | `/api/sentiment/:ticker` | Latest sentiment and engagement for a ticker |
-| `GET` | `/api/sentiment/:ticker/history` | Historical sentiment time series for a ticker |
-| `GET` | `/api/predictions` | List stored price predictions |
-| `GET` | `/api/predictions/:ticker` | Predictions for a specific ticker |
-| `POST` | `/api/predictions/run` | Trigger next-period price prediction via AI service |
-| `GET` | `/api/news` | List financial news articles |
-| `GET` | `/api/news/:ticker` | Financial news articles for a ticker |
-| `POST` | `/api/ingestion/run` | Trigger social/news ingestion via AI service |
-| `GET` | `/api/ingestion/status` | Check AI service ingestion & integration matrix |
-| `GET` | `/api/evaluation` | List model evaluation metrics (MAE, RMSE, directional accuracy) |
-| `GET` | `/api/evaluation/:ticker` | Evaluation metrics for a specific ticker |
-| `GET` | `/api/dashboard/summary` | Dashboard KPIs and latest news |
-| `GET` | `/api/dashboard/rankings` | Top positive, top negative, and full asset rankings |
-| `GET` | `/api/dashboard/charts` | Sentiment distribution, price trend, and direction breakdown |
-
-## Testing & Build
-
-### Backend Tests
+## Testing & Verification
 
 ```bash
+# Backend Jest + Supertest suite
 cd backend
 npm test
-```
 
-### Frontend Production Build
-
-```bash
+# Frontend production build
 cd frontend
 npm run build
 ```

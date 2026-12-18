@@ -145,12 +145,16 @@ const Evaluation = () => {
             <div className="card kpi-card">
               <div className="kpi-label">MAE</div>
               <div className="kpi-value">{formatScore(primaryEval.mae, 4)}</div>
-              <div className="kpi-meta">Mean Absolute Error</div>
+              <div className="kpi-meta">
+                Baseline MAE: {formatScore(primaryEval.baseline_mae, 4)}
+              </div>
             </div>
             <div className="card kpi-card">
               <div className="kpi-label">RMSE</div>
               <div className="kpi-value">{formatScore(primaryEval.rmse, 4)}</div>
-              <div className="kpi-meta">Root Mean Squared Error</div>
+              <div className="kpi-meta">
+                MAPE: {formatScore(primaryEval.mape, 2)}% &middot; R²: {formatScore(primaryEval.r2, 4)}
+              </div>
             </div>
             <div className="card kpi-card">
               <div className="kpi-label">Directional Accuracy</div>
