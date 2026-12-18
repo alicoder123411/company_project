@@ -29,7 +29,7 @@ class Settings:
     APIFY_ACTOR_ID_TWITTER = os.getenv("APIFY_ACTOR_ID_TWITTER") or os.getenv("APIFY_ACTOR_ID")
     APIFY_ACTOR_ID_REDDIT = os.getenv("APIFY_ACTOR_ID_REDDIT")
     EXA_API_KEY = os.getenv("EXA_API_KEY")
-    NEWS_API_KEY = os.getenv("NEWS_API_KEY")
+    NEWS_API_KEY = os.getenv("NEWS_API_KEY") or os.getenv("EXA_API_KEY")
 
     # Exchange configuration
     EXCHANGE = os.getenv("EXCHANGE", "HKEX")

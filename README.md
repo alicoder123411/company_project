@@ -17,7 +17,7 @@ Express Backend (:5000) ──► PostgreSQL / Supabase (:5432/6543)
         ▼
 FastAPI AI Service (:8000)
  ├── yfinance (HKEX OHLCV bars)
- ├── Exa.com + NewsAPI fallback (10-day UTC financial news)
+ ├── NewsAPI.org (with optional Exa.com support, 10-day UTC financial news)
  ├── Apify (2 social sources: Twitter/X + Reddit, 10-day UTC)
  ├── ProsusAI/finbert (sentiment scoring)
  └── XGBoost (saved model artifacts + n+1 prediction + out-of-sample evaluation)
@@ -52,7 +52,7 @@ Configure `ai-service/.env` with:
 - `APIFY_API_TOKEN`
 - `APIFY_ACTOR_ID_TWITTER` (e.g. `apidojo~tweet-scraper`)
 - `APIFY_ACTOR_ID_REDDIT` (e.g. `trudax~reddit-scraper-lite`)
-- `EXA_API_KEY` (Exa.com API key) and/or `NEWS_API_KEY`
+- `NEWS_API_KEY` (NewsAPI.org key; also supports `EXA_API_KEY` for Exa.com)
 
 Start the AI service:
 

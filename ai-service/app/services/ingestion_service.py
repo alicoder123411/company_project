@@ -128,13 +128,11 @@ async def fetch_newsapi_articles(query: str, page_size: int = 5) -> dict:
     if not settings.NEWS_API_KEY:
         return {"status": "skipped", "provider": "newsapi", "message": "NEWS_API_KEY not configured.", "articles": []}
 
-    from_date = (datetime.now(timezone.utc) - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     async with httpx.AsyncClient(timeout=20.0) as client:
         response = await client.get(
             "https://newsapi.org/v2/everything",
             params={
                 "q": query,
-                "from": from_date,
                 "language": "en",
                 "sortBy": "publishedAt",
                 "pageSize": page_size,
@@ -315,16 +313,16 @@ async def run_ingestion_for_ticker(ticker: str | None = None) -> dict:
     search_query = TICKER_SEARCH_QUERIES.get(target, target)
 
     news_result = {"status": "skipped", "count": 0, "articles": []}
-    if settings.EXA_API_KEY:
+    if settings.NEWS_API_KEY:
         try:
-            news_result = await fetch_exa_news(search_query, num_results=5)
+            news_result = await fetch_newsapi_articles(search_query, page_size=5)
         except Exception as exc:
-            if settings.NEWS_API_KEY:
-                news_result = await fetch_newsapi_articles(search_query, page_size=5)
+            if settings.EXA_API_KEY and settings.EXA_API_KEY != settings.NEWS_API_KEY:
+                news_result = await fetch_exa_news(search_query, num_results=5)
             else:
-                news_result = {"status": "error", "provider": "exa", "message": str(exc), "count": 0, "articles": []}
-    elif settings.NEWS_API_KEY:
-        news_result = await fetch_newsapi_articles(search_query, page_size=5)
+                news_result = {"status": "error", "provider": "newsapi", "message": str(exc), "count": 0, "articles": []}
+    elif settings.EXA_API_KEY:
+        news_result = await fetch_exa_news(search_query, num_results=5)
 
     social_result = await fetch_apify_social_posts(search_query, max_items=10)
 
